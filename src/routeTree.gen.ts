@@ -10,33 +10,130 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as AuthenticatedSchoolRouteRouteImport } from './routes/_authenticated/_school/route'
+import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
+import { Route as AuthenticatedSchoolDashboardRouteImport } from './routes/_authenticated/_school/dashboard'
+import { Route as AuthenticatedSchoolPeopleRouteImport } from './routes/_authenticated/_school/people'
+import { Route as ApiAuthSplatRouteImport } from './routes/api/auth.$'
+import { Route as AuthenticatedSchoolAssignmentsAssignmentIdRouteImport } from './routes/_authenticated/_school/assignments.$assignmentId'
+import { Route as AuthenticatedSchoolCoursesCourseIdRouteImport } from './routes/_authenticated/_school/courses.$courseId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedSchoolRouteRoute =
+  AuthenticatedSchoolRouteRouteImport.update({
+    id: '/_school',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedOnboardingRoute = AuthenticatedOnboardingRouteImport.update({
+  id: '/onboarding',
+  path: '/onboarding',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedSchoolDashboardRoute =
+  AuthenticatedSchoolDashboardRouteImport.update({
+    id: '/dashboard',
+    path: '/dashboard',
+    getParentRoute: () => AuthenticatedSchoolRouteRoute,
+  } as any)
+const AuthenticatedSchoolPeopleRoute =
+  AuthenticatedSchoolPeopleRouteImport.update({
+    id: '/people',
+    path: '/people',
+    getParentRoute: () => AuthenticatedSchoolRouteRoute,
+  } as any)
+const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
+  id: '/api/auth/$',
+  path: '/api/auth/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedSchoolAssignmentsAssignmentIdRoute =
+  AuthenticatedSchoolAssignmentsAssignmentIdRouteImport.update({
+    id: '/assignments/$assignmentId',
+    path: '/assignments/$assignmentId',
+    getParentRoute: () => AuthenticatedSchoolRouteRoute,
+  } as any)
+const AuthenticatedSchoolCoursesCourseIdRoute =
+  AuthenticatedSchoolCoursesCourseIdRouteImport.update({
+    id: '/courses/$courseId',
+    path: '/courses/$courseId',
+    getParentRoute: () => AuthenticatedSchoolRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/onboarding': typeof AuthenticatedOnboardingRoute
+  '/dashboard': typeof AuthenticatedSchoolDashboardRoute
+  '/people': typeof AuthenticatedSchoolPeopleRoute
+  '/api/auth/$': typeof ApiAuthSplatRoute
+  '/assignments/$assignmentId': typeof AuthenticatedSchoolAssignmentsAssignmentIdRoute
+  '/courses/$courseId': typeof AuthenticatedSchoolCoursesCourseIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/onboarding': typeof AuthenticatedOnboardingRoute
+  '/dashboard': typeof AuthenticatedSchoolDashboardRoute
+  '/people': typeof AuthenticatedSchoolPeopleRoute
+  '/api/auth/$': typeof ApiAuthSplatRoute
+  '/assignments/$assignmentId': typeof AuthenticatedSchoolAssignmentsAssignmentIdRoute
+  '/courses/$courseId': typeof AuthenticatedSchoolCoursesCourseIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/_authenticated/_school': typeof AuthenticatedSchoolRouteRouteWithChildren
+  '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
+  '/_authenticated/_school/dashboard': typeof AuthenticatedSchoolDashboardRoute
+  '/_authenticated/_school/people': typeof AuthenticatedSchoolPeopleRoute
+  '/api/auth/$': typeof ApiAuthSplatRoute
+  '/_authenticated/_school/assignments/$assignmentId': typeof AuthenticatedSchoolAssignmentsAssignmentIdRoute
+  '/_authenticated/_school/courses/$courseId': typeof AuthenticatedSchoolCoursesCourseIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/onboarding'
+    | '/dashboard'
+    | '/people'
+    | '/api/auth/$'
+    | '/assignments/$assignmentId'
+    | '/courses/$courseId'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/onboarding'
+    | '/dashboard'
+    | '/people'
+    | '/api/auth/$'
+    | '/assignments/$assignmentId'
+    | '/courses/$courseId'
+  id:
+    | '__root__'
+    | '/'
+    | '/_authenticated'
+    | '/_authenticated/_school'
+    | '/_authenticated/onboarding'
+    | '/_authenticated/_school/dashboard'
+    | '/_authenticated/_school/people'
+    | '/api/auth/$'
+    | '/_authenticated/_school/assignments/$assignmentId'
+    | '/_authenticated/_school/courses/$courseId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  ApiAuthSplatRoute: typeof ApiAuthSplatRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +145,104 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/_school': {
+      id: '/_authenticated/_school'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedSchoolRouteRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/onboarding': {
+      id: '/_authenticated/onboarding'
+      path: '/onboarding'
+      fullPath: '/onboarding'
+      preLoaderRoute: typeof AuthenticatedOnboardingRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/_school/dashboard': {
+      id: '/_authenticated/_school/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof AuthenticatedSchoolDashboardRouteImport
+      parentRoute: typeof AuthenticatedSchoolRouteRoute
+    }
+    '/_authenticated/_school/people': {
+      id: '/_authenticated/_school/people'
+      path: '/people'
+      fullPath: '/people'
+      preLoaderRoute: typeof AuthenticatedSchoolPeopleRouteImport
+      parentRoute: typeof AuthenticatedSchoolRouteRoute
+    }
+    '/api/auth/$': {
+      id: '/api/auth/$'
+      path: '/api/auth/$'
+      fullPath: '/api/auth/$'
+      preLoaderRoute: typeof ApiAuthSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/_school/assignments/$assignmentId': {
+      id: '/_authenticated/_school/assignments/$assignmentId'
+      path: '/assignments/$assignmentId'
+      fullPath: '/assignments/$assignmentId'
+      preLoaderRoute: typeof AuthenticatedSchoolAssignmentsAssignmentIdRouteImport
+      parentRoute: typeof AuthenticatedSchoolRouteRoute
+    }
+    '/_authenticated/_school/courses/$courseId': {
+      id: '/_authenticated/_school/courses/$courseId'
+      path: '/courses/$courseId'
+      fullPath: '/courses/$courseId'
+      preLoaderRoute: typeof AuthenticatedSchoolCoursesCourseIdRouteImport
+      parentRoute: typeof AuthenticatedSchoolRouteRoute
+    }
   }
 }
 
+interface AuthenticatedSchoolRouteRouteChildren {
+  AuthenticatedSchoolDashboardRoute: typeof AuthenticatedSchoolDashboardRoute
+  AuthenticatedSchoolPeopleRoute: typeof AuthenticatedSchoolPeopleRoute
+  AuthenticatedSchoolAssignmentsAssignmentIdRoute: typeof AuthenticatedSchoolAssignmentsAssignmentIdRoute
+  AuthenticatedSchoolCoursesCourseIdRoute: typeof AuthenticatedSchoolCoursesCourseIdRoute
+}
+
+const AuthenticatedSchoolRouteRouteChildren: AuthenticatedSchoolRouteRouteChildren =
+  {
+    AuthenticatedSchoolDashboardRoute: AuthenticatedSchoolDashboardRoute,
+    AuthenticatedSchoolPeopleRoute: AuthenticatedSchoolPeopleRoute,
+    AuthenticatedSchoolAssignmentsAssignmentIdRoute:
+      AuthenticatedSchoolAssignmentsAssignmentIdRoute,
+    AuthenticatedSchoolCoursesCourseIdRoute:
+      AuthenticatedSchoolCoursesCourseIdRoute,
+  }
+
+const AuthenticatedSchoolRouteRouteWithChildren =
+  AuthenticatedSchoolRouteRoute._addFileChildren(
+    AuthenticatedSchoolRouteRouteChildren,
+  )
+
+interface AuthenticatedRouteRouteChildren {
+  AuthenticatedSchoolRouteRoute: typeof AuthenticatedSchoolRouteRouteWithChildren
+  AuthenticatedOnboardingRoute: typeof AuthenticatedOnboardingRoute
+}
+
+const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedSchoolRouteRoute: AuthenticatedSchoolRouteRouteWithChildren,
+  AuthenticatedOnboardingRoute: AuthenticatedOnboardingRoute,
+}
+
+const AuthenticatedRouteRouteWithChildren =
+  AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  ApiAuthSplatRoute: ApiAuthSplatRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

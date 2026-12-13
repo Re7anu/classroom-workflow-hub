@@ -28,3 +28,12 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- Sign-in is Lovable Auth (`lovable.auth`), never `supabase.auth`. Why: Supabase Auth cannot sign users in on this project.
+- Access is enforced by RLS in `supabase/migrations/`; pages read and write through the browser Cloud client as the signed-in user. Why: the route guards only shape the UI.
+- A user's school and role live in `school_members`, written only by `src/lib/membership.server.ts` (school registration, invitation claim) with the service-role client. Why: no client path may grant a role.
+- Grades are a separate table from submissions. Why: students write submissions, only course staff write grades.
+- Write new schema SQL as a file under `supabase/migrations/` and apply it with the migration tool's `source_path`. Why: the user wants the schema kept there.
+- Pure homework rules (status, points validation) live in `src/lib/homework.ts` with tests in `src/test/homework.test.ts`.
