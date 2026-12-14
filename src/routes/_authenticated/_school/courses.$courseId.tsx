@@ -20,7 +20,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { useMembers } from "@/hooks/use-school-data";
 import { supabase } from "@/integrations/supabase/client";
 import { formatDue, privateHead } from "@/lib/head";
-import { homeworkStatus } from "@/lib/homework";
+import { deliverFile } from "@/lib/download";
+import { gradesCsv, gradesFileName, homeworkStatus } from "@/lib/homework";
 import { errorMessage, isStaff, one, type Membership } from "@/lib/school";
 
 export const Route = createFileRoute("/_authenticated/_school/courses/$courseId")({
@@ -109,7 +110,12 @@ function CoursePage() {
       <section>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-xl font-semibold">Homework</h2>
-          {staff && <PostHomeworkDialog courseId={courseId} membership={membership} />}
+          {staff && (
+            <div className="flex flex-wrap items-center gap-2">
+              <GradesDownload courseId={courseId} courseTitle={course.data.title} />
+              <PostHomeworkDialog courseId={courseId} membership={membership} />
+            </div>
+          )}
         </div>
         {assignments.isPending ? (
           <p className="mt-4 text-sm text-muted-foreground">Loading homework…</p>
@@ -155,6 +161,79 @@ function CoursePage() {
 
       {staff && <Roster courseId={courseId} />}
     </div>
+  );
+}
+
+/** Loads the course's grades up front, so the click itself can hand over the file. */
+function GradesDownload({ courseId, courseTitle }: { courseId: string; courseTitle: string }) {
+  const members = useMembers();
+
+  const gradebook = useQuery({
+    queryKey: ["gradebook", courseId],
+    staleTime: 0,
+    refetchOnMount: "always",
+    queryFn: async () => {
+      const [work, enrolled] = await Promise.all([
+        supabase
+          .from("assignments")
+          .select("id, title, max_points, submissions(student_id, grades(points))")
+          .eq("course_id", courseId)
+          .order("due_at"),
+        supabase.from("course_enrollments").select("student_id").eq("course_id", courseId),
+      ]);
+      if (work.error) throw work.error;
+      if (enrolled.error) throw enrolled.error;
+      const grades = work.data.flatMap((a) =>
+        a.submissions.flatMap((s) => {
+          const grade = one(s.grades);
+          return grade ? [{ studentId: s.student_id, assignmentId: a.id, points: grade.points }] : [];
+        }),
+      );
+      return {
+        assignments: work.data.map((a) => ({ id: a.id, title: a.title, maxPoints: a.max_points })),
+        grades,
+        // Students taken off the course keep their row while they still have grades.
+        studentIds: [...new Set([...enrolled.data.map((e) => e.student_id), ...grades.map((g) => g.studentId)])],
+      };
+    },
+  });
+
+  const ready = gradebook.isSuccess && !gradebook.isFetching && !members.isPending;
+  const empty = ready && gradebook.data.studentIds.length === 0;
+
+  const download = () => {
+    if (!gradebook.data) return;
+    const emailOf = new Map((members.data ?? []).map((m) => [m.user_id, m.email]));
+    const csv = gradesCsv({
+      students: gradebook.data.studentIds.map((id) => ({
+        id,
+        name: members.nameOf(id),
+        email: emailOf.get(id) ?? null,
+      })),
+      assignments: gradebook.data.assignments,
+      grades: gradebook.data.grades,
+    });
+    // The leading mark makes spreadsheet programs read names with accents correctly.
+    const blob = new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" });
+    void deliverFile(blob, gradesFileName(courseTitle));
+  };
+
+  if (gradebook.isError) {
+    return (
+      <Button variant="outline" onClick={() => void gradebook.refetch()}>
+        Grades could not be loaded. Try again
+      </Button>
+    );
+  }
+  return (
+    <Button
+      variant="outline"
+      onClick={download}
+      disabled={!ready || empty}
+      title={empty ? "Add students to this course first" : undefined}
+    >
+      {ready ? "Download grades (CSV)" : "Preparing grades…"}
+    </Button>
   );
 }
 
