@@ -7,7 +7,7 @@ export const membersQuery = queryOptions({
   queryFn: async () => {
     const { data, error } = await supabase
       .from("school_members")
-      .select("id, user_id, role, display_name, email, created_at")
+      .select("id, user_id, role, display_name, about, email, created_at")
       .order("display_name");
     if (error) throw error;
     return data;

@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import { StatusBadge } from "@/components/status-badge";
+import { SubmissionComments } from "@/components/submission-comments";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -100,7 +101,7 @@ function StudentWork({ assignment, membership }: { assignment: Assignment; membe
     queryFn: async () => {
       const { data, error } = await supabase
         .from("submissions")
-        .select("id, content, submitted_at, grades(points, feedback)")
+        .select("id, content, submitted_at, grades(points, feedback), submission_comments(id, author_id, body, created_at)")
         .eq("assignment_id", assignment.id)
         .eq("student_id", membership.userId)
         .maybeSingle();
@@ -176,6 +177,14 @@ function StudentWork({ assignment, membership }: { assignment: Assignment; membe
         </div>
       )}
 
+      {submission.data && submission.data.submission_comments.length > 0 && (
+        <SubmissionComments
+          title="Comments from your teacher"
+          submissionId={submission.data.id}
+          comments={submission.data.submission_comments}
+        />
+      )}
+
       <form onSubmit={submit} className="space-y-3">
         <Label htmlFor="work">Write your answer</Label>
         <Textarea
@@ -210,7 +219,7 @@ function Grading({ assignment, graderId }: { assignment: Assignment; graderId: s
         supabase.from("course_enrollments").select("student_id").eq("course_id", assignment.courseId),
         supabase
           .from("submissions")
-          .select("id, student_id, content, submitted_at, grades(points, feedback)")
+          .select("id, student_id, content, submitted_at, grades(points, feedback), submission_comments(id, author_id, body, created_at)")
           .eq("assignment_id", assignment.id),
       ]);
       if (enrollments.error) throw enrollments.error;
@@ -276,6 +285,15 @@ function Grading({ assignment, graderId }: { assignment: Assignment; graderId: s
                     graderId={graderId}
                     grade={row.grade}
                   />
+                  <div className="mt-4 border-t border-border pt-4">
+                    <SubmissionComments
+                      title="Feedback comments"
+                      submissionId={row.submission.id}
+                      comments={row.submission.submission_comments}
+                      author={{ id: graderId, studentName: members.nameOf(row.studentId) }}
+                      queryKey={["submissions", assignment.id]}
+                    />
+                  </div>
                 </>
               ) : (
                 <p className="mt-2 text-sm text-muted-foreground">Nothing handed in yet.</p>

@@ -3,7 +3,7 @@ import { z } from "zod";
 
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import type { Membership } from "@/lib/school";
-import { claimInvitation, createSchoolWithAdmin } from "@/lib/membership.server";
+import { claimInvitation, createSchoolWithAdmin, updateOwnProfile } from "@/lib/membership.server";
 
 /** The signed-in user as the auth server sees them; null when the session does not match the caller. */
 async function sessionUser(userId: string) {
@@ -22,7 +22,7 @@ export const getMembership = createServerFn({ method: "GET" })
     const read = async () => {
       const { data, error } = await context.supabase
         .from("school_members")
-        .select("school_id, role, display_name, email, schools(name)")
+        .select("school_id, role, display_name, about, email, schools(name)")
         .eq("user_id", context.userId)
         .maybeSingle();
       if (error) throw new Error("Could not load your school.");
@@ -43,6 +43,7 @@ export const getMembership = createServerFn({ method: "GET" })
       schoolName: school?.name ?? "Your school",
       role: row.role,
       displayName: row.display_name,
+      about: row.about,
       email: row.email,
     };
   });
@@ -70,3 +71,18 @@ export const createSchool = createServerFn({ method: "POST" })
     const user = (await sessionUser(context.userId)) ?? { id: context.userId, email: null, name: null };
     return createSchoolWithAdmin(user, data.schoolName, data.yourName);
   });
+
+/** Saves the caller's own name and details. Their school and role are never touched. */
+export const updateProfile = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data) =>
+    z
+      .object({
+        displayName: z.string().trim().min(1, "Enter your name.").max(80),
+        about: z.string().trim().max(500),
+      })
+      .parse(data),
+  )
+  .handler(async ({ data, context }): Promise<{ ok: true } | { ok: false; error: string }> =>
+    updateOwnProfile(context.userId, data),
+  );

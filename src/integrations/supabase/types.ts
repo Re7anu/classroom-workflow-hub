@@ -196,6 +196,7 @@ export type Database = {
       }
       school_members: {
         Row: {
+          about: string
           created_at: string
           display_name: string
           email: string | null
@@ -206,6 +207,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          about?: string
           created_at?: string
           display_name?: string
           email?: string | null
@@ -215,6 +217,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          about?: string
           created_at?: string
           display_name?: string
           email?: string | null
@@ -254,6 +257,39 @@ export type Database = {
           name?: string
         }
         Relationships: []
+      }
+      submission_comments: {
+        Row: {
+          author_id: string
+          body: string
+          created_at: string
+          id: string
+          submission_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          author_id: string
+          body: string
+          created_at?: string
+          id?: string
+          submission_id: string
+        }
+        Update: {
+          author_id?: string
+          body?: string
+          created_at?: string
+          id?: string
+          submission_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "submission_comments_submission_id_fkey"
+            columns: ["submission_id"]
+            isOneToOne: false
+            referencedRelation: "submissions"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       submissions: {
         Row: {

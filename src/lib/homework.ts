@@ -37,3 +37,12 @@ export function parsePoints(input: string, maxPoints: number): PointsResult {
   }
   return { ok: true, points: Math.round(points * 100) / 100 };
 }
+
+export type GradeTotal = { points: number; maxPoints: number; percent: number | null };
+
+/** A student's total over graded homework: points earned out of points possible, as a whole percent. */
+export function gradeTotal(grades: { points: number; maxPoints: number }[]): GradeTotal {
+  const points = Math.round(grades.reduce((sum, g) => sum + g.points, 0) * 100) / 100;
+  const maxPoints = grades.reduce((sum, g) => sum + g.maxPoints, 0);
+  return { points, maxPoints, percent: maxPoints > 0 ? Math.round((points / maxPoints) * 100) : null };
+}

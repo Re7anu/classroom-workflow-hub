@@ -192,6 +192,7 @@ function People() {
                     {ROLE_LABEL[member.role]}
                     {member.email ? ` · ${member.email}` : ""}
                   </p>
+                  {member.about && <p className="mt-1 line-clamp-2 text-xs text-foreground">{member.about}</p>}
                 </div>
                 {member.user_id !== membership.userId && (
                   <Button

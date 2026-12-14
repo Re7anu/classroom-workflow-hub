@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { homeworkStatus, parsePoints } from "@/lib/homework";
+import { gradeTotal, homeworkStatus, parsePoints } from "@/lib/homework";
 
 const due = "2026-12-15T09:00:00Z";
 
@@ -32,5 +32,20 @@ describe("parsePoints", () => {
     expect(parsePoints("-1", 20).ok).toBe(false);
     expect(parsePoints("abc", 20).ok).toBe(false);
     expect(parsePoints("", 20).ok).toBe(false);
+  });
+});
+
+describe("gradeTotal", () => {
+  it("adds up points earned out of points possible across graded homework", () => {
+    expect(
+      gradeTotal([
+        { points: 18, maxPoints: 20 },
+        { points: 7.5, maxPoints: 10 },
+      ]),
+    ).toEqual({ points: 25.5, maxPoints: 30, percent: 85 });
+  });
+
+  it("has no percent when nothing is graded yet", () => {
+    expect(gradeTotal([])).toEqual({ points: 0, maxPoints: 0, percent: null });
   });
 });

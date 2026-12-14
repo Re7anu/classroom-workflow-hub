@@ -14,7 +14,9 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedSchoolRouteRouteImport } from './routes/_authenticated/_school/route'
 import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
 import { Route as AuthenticatedSchoolDashboardRouteImport } from './routes/_authenticated/_school/dashboard'
+import { Route as AuthenticatedSchoolGradesRouteImport } from './routes/_authenticated/_school/grades'
 import { Route as AuthenticatedSchoolPeopleRouteImport } from './routes/_authenticated/_school/people'
+import { Route as AuthenticatedSchoolProfileRouteImport } from './routes/_authenticated/_school/profile'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth.$'
 import { Route as AuthenticatedSchoolAssignmentsAssignmentIdRouteImport } from './routes/_authenticated/_school/assignments.$assignmentId'
 import { Route as AuthenticatedSchoolCoursesCourseIdRouteImport } from './routes/_authenticated/_school/courses.$courseId'
@@ -44,10 +46,22 @@ const AuthenticatedSchoolDashboardRoute =
     path: '/dashboard',
     getParentRoute: () => AuthenticatedSchoolRouteRoute,
   } as any)
+const AuthenticatedSchoolGradesRoute =
+  AuthenticatedSchoolGradesRouteImport.update({
+    id: '/grades',
+    path: '/grades',
+    getParentRoute: () => AuthenticatedSchoolRouteRoute,
+  } as any)
 const AuthenticatedSchoolPeopleRoute =
   AuthenticatedSchoolPeopleRouteImport.update({
     id: '/people',
     path: '/people',
+    getParentRoute: () => AuthenticatedSchoolRouteRoute,
+  } as any)
+const AuthenticatedSchoolProfileRoute =
+  AuthenticatedSchoolProfileRouteImport.update({
+    id: '/profile',
+    path: '/profile',
     getParentRoute: () => AuthenticatedSchoolRouteRoute,
   } as any)
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
@@ -72,7 +86,9 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/dashboard': typeof AuthenticatedSchoolDashboardRoute
+  '/grades': typeof AuthenticatedSchoolGradesRoute
   '/people': typeof AuthenticatedSchoolPeopleRoute
+  '/profile': typeof AuthenticatedSchoolProfileRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/assignments/$assignmentId': typeof AuthenticatedSchoolAssignmentsAssignmentIdRoute
   '/courses/$courseId': typeof AuthenticatedSchoolCoursesCourseIdRoute
@@ -81,7 +97,9 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/dashboard': typeof AuthenticatedSchoolDashboardRoute
+  '/grades': typeof AuthenticatedSchoolGradesRoute
   '/people': typeof AuthenticatedSchoolPeopleRoute
+  '/profile': typeof AuthenticatedSchoolProfileRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/assignments/$assignmentId': typeof AuthenticatedSchoolAssignmentsAssignmentIdRoute
   '/courses/$courseId': typeof AuthenticatedSchoolCoursesCourseIdRoute
@@ -93,7 +111,9 @@ export interface FileRoutesById {
   '/_authenticated/_school': typeof AuthenticatedSchoolRouteRouteWithChildren
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
   '/_authenticated/_school/dashboard': typeof AuthenticatedSchoolDashboardRoute
+  '/_authenticated/_school/grades': typeof AuthenticatedSchoolGradesRoute
   '/_authenticated/_school/people': typeof AuthenticatedSchoolPeopleRoute
+  '/_authenticated/_school/profile': typeof AuthenticatedSchoolProfileRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/_authenticated/_school/assignments/$assignmentId': typeof AuthenticatedSchoolAssignmentsAssignmentIdRoute
   '/_authenticated/_school/courses/$courseId': typeof AuthenticatedSchoolCoursesCourseIdRoute
@@ -104,7 +124,9 @@ export interface FileRouteTypes {
     | '/'
     | '/onboarding'
     | '/dashboard'
+    | '/grades'
     | '/people'
+    | '/profile'
     | '/api/auth/$'
     | '/assignments/$assignmentId'
     | '/courses/$courseId'
@@ -113,7 +135,9 @@ export interface FileRouteTypes {
     | '/'
     | '/onboarding'
     | '/dashboard'
+    | '/grades'
     | '/people'
+    | '/profile'
     | '/api/auth/$'
     | '/assignments/$assignmentId'
     | '/courses/$courseId'
@@ -124,7 +148,9 @@ export interface FileRouteTypes {
     | '/_authenticated/_school'
     | '/_authenticated/onboarding'
     | '/_authenticated/_school/dashboard'
+    | '/_authenticated/_school/grades'
     | '/_authenticated/_school/people'
+    | '/_authenticated/_school/profile'
     | '/api/auth/$'
     | '/_authenticated/_school/assignments/$assignmentId'
     | '/_authenticated/_school/courses/$courseId'
@@ -173,11 +199,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedSchoolDashboardRouteImport
       parentRoute: typeof AuthenticatedSchoolRouteRoute
     }
+    '/_authenticated/_school/grades': {
+      id: '/_authenticated/_school/grades'
+      path: '/grades'
+      fullPath: '/grades'
+      preLoaderRoute: typeof AuthenticatedSchoolGradesRouteImport
+      parentRoute: typeof AuthenticatedSchoolRouteRoute
+    }
     '/_authenticated/_school/people': {
       id: '/_authenticated/_school/people'
       path: '/people'
       fullPath: '/people'
       preLoaderRoute: typeof AuthenticatedSchoolPeopleRouteImport
+      parentRoute: typeof AuthenticatedSchoolRouteRoute
+    }
+    '/_authenticated/_school/profile': {
+      id: '/_authenticated/_school/profile'
+      path: '/profile'
+      fullPath: '/profile'
+      preLoaderRoute: typeof AuthenticatedSchoolProfileRouteImport
       parentRoute: typeof AuthenticatedSchoolRouteRoute
     }
     '/api/auth/$': {
@@ -206,7 +246,9 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedSchoolRouteRouteChildren {
   AuthenticatedSchoolDashboardRoute: typeof AuthenticatedSchoolDashboardRoute
+  AuthenticatedSchoolGradesRoute: typeof AuthenticatedSchoolGradesRoute
   AuthenticatedSchoolPeopleRoute: typeof AuthenticatedSchoolPeopleRoute
+  AuthenticatedSchoolProfileRoute: typeof AuthenticatedSchoolProfileRoute
   AuthenticatedSchoolAssignmentsAssignmentIdRoute: typeof AuthenticatedSchoolAssignmentsAssignmentIdRoute
   AuthenticatedSchoolCoursesCourseIdRoute: typeof AuthenticatedSchoolCoursesCourseIdRoute
 }
@@ -214,7 +256,9 @@ interface AuthenticatedSchoolRouteRouteChildren {
 const AuthenticatedSchoolRouteRouteChildren: AuthenticatedSchoolRouteRouteChildren =
   {
     AuthenticatedSchoolDashboardRoute: AuthenticatedSchoolDashboardRoute,
+    AuthenticatedSchoolGradesRoute: AuthenticatedSchoolGradesRoute,
     AuthenticatedSchoolPeopleRoute: AuthenticatedSchoolPeopleRoute,
+    AuthenticatedSchoolProfileRoute: AuthenticatedSchoolProfileRoute,
     AuthenticatedSchoolAssignmentsAssignmentIdRoute:
       AuthenticatedSchoolAssignmentsAssignmentIdRoute,
     AuthenticatedSchoolCoursesCourseIdRoute:

@@ -8,6 +8,13 @@
       "when": 1797193178418,
       "tag": "0000_homework_schema",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797247167043,
+      "tag": "0001_comments_and_profile",
+      "breakpoints": true
     }
   ]
 }

@@ -8,6 +8,7 @@ export type Membership = {
   schoolName: string;
   role: SchoolRole;
   displayName: string;
+  about: string;
   email: string | null;
 };
 

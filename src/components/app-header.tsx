@@ -32,11 +32,19 @@ export function AppHeader({ membership }: { membership: Membership }) {
           <Link to="/dashboard" className={navClass}>
             Courses
           </Link>
+          {membership.role === "student" && (
+            <Link to="/grades" className={navClass}>
+              Grades
+            </Link>
+          )}
           {membership.role === "admin" && (
             <Link to="/people" className={navClass}>
               People
             </Link>
           )}
+          <Link to="/profile" className={navClass}>
+            Profile
+          </Link>
         </nav>
         <div className="ml-auto flex min-w-0 flex-wrap items-center gap-2">
           {user?.image && <img src={user.image} alt="" className="size-7 shrink-0 rounded-full" />}

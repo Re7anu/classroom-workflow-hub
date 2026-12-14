@@ -80,3 +80,21 @@ export async function createSchoolWithAdmin(
   }
   return { ok: true };
 }
+
+/** Saves a member's own name and details. Only these fields: school and role stay as they are. */
+export async function updateOwnProfile(
+  userId: string,
+  profile: { displayName: string; about: string },
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  const { data, error } = await supabaseAdmin
+    .from("school_members")
+    .update({ display_name: profile.displayName, about: profile.about })
+    .eq("user_id", userId)
+    .select("id");
+  if (error) {
+    console.error("Could not update profile", error);
+    return { ok: false, error: "Your profile could not be saved. Please try again." };
+  }
+  if (data.length === 0) return { ok: false, error: "You do not belong to a school yet." };
+  return { ok: true };
+}
