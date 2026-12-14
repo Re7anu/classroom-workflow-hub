@@ -1,14 +1,16 @@
-# Welcome to your Lovable project
+# Classroom Workflow Hub
+
+Build me a school homework app. Schools sign up (whoever signs up is the school's admin), teachers make courses and post homework, students submit their work and teachers grade it. Use React + Supabase, with Supabase Auth for login. Put the database schema in SQL migrations under supabase/migrations. Read the Supabase URL and anon key from env.
 
 This project was built with [Lovable](https://lovable.dev).
 
 ## Build with Lovable
 
-Open your project in the [Lovable editor](https://lovable.dev) and keep building.
+Continue developing this project in the [Lovable editor](https://lovable.dev/projects/6ab40629-76ff-4cef-a357-a752d2e933a7).
 
 - **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: connect the project to GitHub and every change made in Lovable is committed straight to your repository.
-- **Full ownership**: this code is yours. Push to your repository and your changes sync back into Lovable, ready for your next prompt.
+- **Stay in sync**: every change made in Lovable is committed straight to this repository.
+- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
 
 ## Development
 
@@ -20,10 +22,3 @@ cd <repository-name>
 npm i
 npm run dev
 ```
-
-## Built with
-
-- TanStack Start
-- TypeScript
-- React
-- Tailwind CSS
