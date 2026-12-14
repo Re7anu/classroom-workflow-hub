@@ -37,3 +37,5 @@ use the editor.
 - Grades are a separate table from submissions. Why: students write submissions, only course staff write grades.
 - Write new schema SQL as a file under `supabase/migrations/` and apply it with the migration tool's `source_path`. Why: the user wants the schema kept there.
 - Pure homework rules (status, points validation) live in `src/lib/homework.ts` with tests in `src/test/homework.test.ts`.
+- Feedback comments live in `submission_comments`, apart from the grade's own feedback line; the UI for them is `src/components/submission-comments.tsx`. Why: staff can comment any number of times, with or without a grade.
+- Profile fields on `school_members` are saved through `updateProfile` → `updateOwnProfile`, which never touches school or role. Why: keeps the single server-side writer for memberships.
