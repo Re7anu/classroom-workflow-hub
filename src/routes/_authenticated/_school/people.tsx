@@ -4,11 +4,12 @@ import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { useMembers } from "@/hooks/use-school-data";
 import { supabase } from "@/integrations/supabase/client";
 import { privateHead } from "@/lib/head";
+import { MAX_INVITES_PER_PASTE, parseEmailList, splitNewInvites } from "@/lib/invites";
 import { ROLE_LABEL, errorMessage } from "@/lib/school";
 
 export const Route = createFileRoute("/_authenticated/_school/people")({
@@ -21,12 +22,18 @@ export const Route = createFileRoute("/_authenticated/_school/people")({
 
 type InviteRole = "teacher" | "student";
 
+type InviteResult = { invited: number; role: InviteRole; skipped: string[]; invalid: string[] };
+
+const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? "" : "s"}`;
+
 function People() {
   const { membership } = Route.useRouteContext();
   const queryClient = useQueryClient();
   const members = useMembers();
-  const [email, setEmail] = useState("");
-  const [role, setRole] = useState<InviteRole>("teacher");
+  const [pasted, setPasted] = useState("");
+  const [role, setRole] = useState<InviteRole>("student");
+  const [result, setResult] = useState<InviteResult | null>(null);
+  const parsed = parseEmailList(pasted);
 
   const invitations = useQuery({
     queryKey: ["invitations"],
@@ -42,29 +49,55 @@ function People() {
   });
 
   const invite = useMutation({
-    mutationFn: async () => {
-      const address = email.trim().toLowerCase();
-      if ((members.data ?? []).some((m) => m.email === address)) {
-        throw new Error("That person already belongs to your school.");
+    mutationFn: async (): Promise<InviteResult> => {
+      const { emails, invalid } = parseEmailList(pasted);
+      if (emails.length === 0) throw new Error("Paste at least one email address.");
+      if (emails.length > MAX_INVITES_PER_PASTE) {
+        throw new Error(`Invite up to ${MAX_INVITES_PER_PASTE} people at a time.`);
       }
-      const { error } = await supabase.from("invitations").insert({
-        school_id: membership.schoolId,
-        email: address,
-        role,
-        invited_by: membership.userId,
-      });
-      if (error) {
-        throw new Error(
-          error.code === "23505" ? "That email has already been invited." : "The invitation could not be saved.",
+
+      // An email can be invited once per school, so look up the ones already on file.
+      const known = (members.data ?? []).flatMap((m) => (m.email ? [m.email] : []));
+      for (let start = 0; start < emails.length; start += 100) {
+        const { data, error } = await supabase
+          .from("invitations")
+          .select("email")
+          .in("email", emails.slice(start, start + 100));
+        if (error) throw new Error("The invitations could not be checked. Please try again.");
+        known.push(...data.map((row) => row.email));
+      }
+
+      const { toInvite, skipped } = splitNewInvites(emails, known);
+      if (toInvite.length > 0) {
+        const { error } = await supabase.from("invitations").insert(
+          toInvite.map((address) => ({
+            school_id: membership.schoolId,
+            email: address,
+            role,
+            invited_by: membership.userId,
+          })),
         );
+        if (error) {
+          throw new Error(
+            error.code === "23505"
+              ? "Someone on the list was invited a moment ago. Nobody was invited — please try again."
+              : "The invitations could not be saved. Nobody was invited.",
+          );
+        }
       }
+      return { invited: toInvite.length, role, skipped, invalid };
     },
-    onSuccess: async () => {
+    onSuccess: async (outcome) => {
       await queryClient.invalidateQueries({ queryKey: ["invitations"] });
-      setEmail("");
-      toast.success("Invitation saved");
+      setResult(outcome);
+      // Leave the addresses that need fixing in the box.
+      setPasted(outcome.invalid.join("\n"));
+      if (outcome.invited > 0) toast.success(`${plural(outcome.invited, "invitation")} saved`);
     },
-    onError: (e) => toast.error(errorMessage(e)),
+    onError: (e) => {
+      setResult(null);
+      toast.error(errorMessage(e));
+    },
   });
 
   const cancelInvite = useMutation({
@@ -98,39 +131,78 @@ function People() {
       <section>
         <h1 className="text-3xl font-semibold">People</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Invite teachers and students by email. They join {membership.schoolName} when they create an account or
-          sign in with that email — Homeroom does not email them, so let them know.
+          Invite teachers and students by email — one person or a whole class at once. They join{" "}
+          {membership.schoolName} when they create an account or sign in with that email. Homeroom does not email
+          them, so let them know.
         </p>
-        <form
-          onSubmit={submit}
-          className="mt-5 grid gap-3 rounded-lg border border-border bg-card p-4 sm:grid-cols-[minmax(0,1fr)_10rem_auto] sm:items-end"
-        >
+        <form onSubmit={submit} className="mt-5 space-y-3 rounded-lg border border-border bg-card p-4">
           <div className="space-y-1.5">
-            <Label htmlFor="invite-email">Email</Label>
-            <Input
-              id="invite-email"
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              maxLength={320}
-              required
+            <Label htmlFor="invite-emails">Email addresses</Label>
+            <Textarea
+              id="invite-emails"
+              value={pasted}
+              onChange={(e) => setPasted(e.target.value)}
+              rows={5}
+              placeholder={"amy.lee@school.org\nbo.chen@school.org"}
+              aria-describedby="invite-emails-hint"
+              className="font-mono text-sm"
             />
+            <p id="invite-emails-hint" className="text-xs text-muted-foreground">
+              Paste a list — one per line, or separated by commas or spaces.
+              {parsed.emails.length > 0 && (
+                <span className="font-medium text-foreground"> {plural(parsed.emails.length, "email")} found.</span>
+              )}
+              {parsed.invalid.length > 0 && (
+                <span className="text-destructive">
+                  {" "}
+                  {parsed.invalid.length === 1 ? "1 doesn't" : `${parsed.invalid.length} don't`} look like an email:{" "}
+                  {parsed.invalid.slice(0, 5).join(", ")}
+                  {parsed.invalid.length > 5 ? "…" : ""}
+                </span>
+              )}
+            </p>
           </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="invite-role">Role</Label>
-            <select
-              id="invite-role"
-              value={role}
-              onChange={(e) => setRole(e.target.value === "student" ? "student" : "teacher")}
-              className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
-            >
-              <option value="teacher">Teacher</option>
-              <option value="student">Student</option>
-            </select>
+          <div className="grid gap-3 sm:grid-cols-[10rem_auto] sm:items-end sm:justify-start">
+            <div className="space-y-1.5">
+              <Label htmlFor="invite-role">Invite as</Label>
+              <select
+                id="invite-role"
+                value={role}
+                onChange={(e) => setRole(e.target.value === "teacher" ? "teacher" : "student")}
+                className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
+              >
+                <option value="student">Students</option>
+                <option value="teacher">Teachers</option>
+              </select>
+            </div>
+            <Button type="submit" disabled={invite.isPending || members.isPending || parsed.emails.length === 0}>
+              {invite.isPending
+                ? "Inviting…"
+                : parsed.emails.length > 1
+                  ? `Invite ${parsed.emails.length} ${role}s`
+                  : `Invite ${role}`}
+            </Button>
           </div>
-          <Button type="submit" disabled={invite.isPending}>
-            {invite.isPending ? "Inviting…" : "Invite"}
-          </Button>
+          {result && (
+            <div role="status" className="rounded-md border border-border bg-background p-3 text-sm">
+              <p className="font-medium">
+                {result.invited > 0
+                  ? `${plural(result.invited, result.role)} invited.`
+                  : "Nobody new was invited."}
+              </p>
+              {result.skipped.length > 0 && (
+                <p className="mt-1 break-words text-muted-foreground">
+                  Already a member or invited, so left as they are: {result.skipped.join(", ")}
+                </p>
+              )}
+              {result.invalid.length > 0 && (
+                <p className="mt-1 break-words text-destructive">
+                  Not invited because they don't look like an email (still in the box to fix):{" "}
+                  {result.invalid.join(", ")}
+                </p>
+              )}
+            </div>
+          )}
         </form>
       </section>
 
