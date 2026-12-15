@@ -39,3 +39,4 @@ use the editor.
 - Pure homework rules (status, points validation) live in `src/lib/homework.ts` with tests in `src/test/homework.test.ts`.
 - Feedback comments live in `submission_comments`, apart from the grade's own feedback line; the UI for them is `src/components/submission-comments.tsx`. Why: staff can comment any number of times, with or without a grade.
 - Profile fields on `school_members` are saved through `updateProfile` → `updateOwnProfile`, which never touches school or role. Why: keeps the single server-side writer for memberships.
+- The course grades CSV is built by `gradesCsv` in `src/lib/homework.ts` (one row per student, ungraded cells empty and left out of totals) and handed over with `deliverFile` in `src/lib/download.ts`, with the data loaded before the click. Why: phones drop the click's permission after a wait.
